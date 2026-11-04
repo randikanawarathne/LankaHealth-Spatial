@@ -20,10 +20,15 @@ export function getStoredMapConfig(): MapConfig {
   const saved = localStorage.getItem(STORAGE_KEY_MAP);
   if (saved) {
     try {
-      return JSON.parse(saved);
+      const parsed = JSON.parse(saved);
+      if (parsed.provider === 'carto') {
+        // Automatically migrate users from carto to osm to avoid Carto's watermark
+        return { provider: 'osm', mapboxToken: '' };
+      }
+      return parsed;
     } catch {}
   }
-  return { provider: 'carto', mapboxToken: '' };
+  return { provider: 'osm', mapboxToken: '' };
 }
 
 export function saveStoredMapConfig(cfg: MapConfig) {

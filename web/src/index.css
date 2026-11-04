@@ -3,31 +3,48 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    color-scheme: light dark;
+  }
+  
+  html.light, html:not(.dark) {
+    color-scheme: light;
+    background-color: #f8fafc;
+    color: #0f172a;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    background-color: #020617;
+    color: #f8fafc;
+  }
+
   body {
-    @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200;
+    background-color: inherit;
+    color: inherit;
   }
 }
 
-/* Light & Dark Leaflet container styling */
+/* Leaflet Container */
 .leaflet-container {
   width: 100%;
   height: 100%;
-  background: #f1f5f9 !important;
   font-family: inherit;
   z-index: 10;
+  background-color: #e2e8f0;
 }
 
 .dark .leaflet-container {
-  background: #090d16 !important;
+  background-color: #090d16;
 }
 
-/* Popups for light theme */
+/* Light Popups */
 .leaflet-popup-content-wrapper {
   background: #ffffff !important;
   color: #0f172a !important;
   border-radius: 0.75rem !important;
   border: 1px solid #e2e8f0 !important;
-  box-shadow: 0 10px 25px -5px rgb(0 0 0 / 0.15) !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1) !important;
 }
 
 .leaflet-popup-tip {
@@ -38,12 +55,12 @@
   color: #64748b !important;
 }
 
-/* Popups for dark theme */
+/* Dark Popups */
 .dark .leaflet-popup-content-wrapper {
   background: #0f172a !important;
   color: #f8fafc !important;
   border: 1px solid #334155 !important;
-  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.5) !important;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5) !important;
 }
 
 .dark .leaflet-popup-tip {
@@ -52,6 +69,11 @@
 
 .dark .leaflet-popup-close-button {
   color: #94a3b8 !important;
+}
+
+/* Dark Mode Map Filter for crisp OpenStreetMap tiles without any API key or watermarks */
+.dark .leaflet-tile-pane {
+  filter: brightness(0.6) invert(1) contrast(3) hue-rotate(200deg) saturate(0.3) brightness(0.7);
 }
 
 /* Custom pulsing marker animations */

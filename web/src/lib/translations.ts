@@ -268,3 +268,4 @@ export const translations = {
     wgs84: 'WGS 84 (SRID 4326)',
   },
 };
+

@@ -122,9 +122,9 @@ export const SupabaseConfigModal: React.FC<SupabaseConfigModalProps> = ({
               onChange={(e) => setMapProvider(e.target.value as MapProvider)}
               className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-100 focus:outline-none focus:border-emerald-500 font-medium"
             >
-              <option value="carto">{t.providerCartoDark}</option>
               <option value="osm">{t.providerOsm}</option>
               <option value="mapbox">{t.providerMapbox}</option>
+              <option value="carto">{t.providerCartoDark}</option>
             </select>
           </div>
 

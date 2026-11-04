@@ -28,23 +28,33 @@ export function App() {
 
   // Language State: 'en' or 'si' (Sinhala)
   const [lang, setLang] = useState<Language>(() => {
-    return (localStorage.getItem('lankahealth_lang_v1') as Language) || 'en';
+    return (localStorage.getItem('lankahealth_lang_v1') as Language) || 'si';
   });
 
-  // Dark / Light Theme State
+  // Dark / Light Theme State (default: 'light' so it's clean and familiar, or remembered)
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-    return (localStorage.getItem('lankahealth_theme_v1') as 'dark' | 'light') || 'dark';
+    const saved = localStorage.getItem('lankahealth_theme_v1');
+    return (saved as 'dark' | 'light') || 'light';
   });
 
-  // Map Provider State
+  // Map Provider State (defaults to 'osm')
   const [mapConfig, setMapConfig] = useState<MapConfig>(() => getStoredMapConfig());
 
-  // Synchronize document.documentElement class for Tailwind dark mode
+  // Apply class on both html and body for 100% reliable Tailwind theme toggle
   useEffect(() => {
+    const root = document.documentElement;
+    const body = document.body;
+
     if (theme === 'dark') {
-      document.documentElement.classList.add('dark');
+      root.classList.add('dark');
+      root.classList.remove('light');
+      body.classList.add('dark', 'bg-slate-950', 'text-slate-100');
+      body.classList.remove('light', 'bg-slate-50', 'text-slate-900');
     } else {
-      document.documentElement.classList.remove('dark');
+      root.classList.remove('dark');
+      root.classList.add('light');
+      body.classList.remove('dark', 'bg-slate-950', 'text-slate-100');
+      body.classList.add('light', 'bg-slate-50', 'text-slate-900');
     }
     localStorage.setItem('lankahealth_theme_v1', theme);
   }, [theme]);
@@ -101,7 +111,7 @@ export function App() {
   const criticalZoneCount = zones.filter((z) => z.level === 'critical').length;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors duration-200">
+    <div className={`min-h-screen ${theme === 'dark' ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'} flex flex-col font-sans transition-colors duration-200`}>
       
       {/* Top Navigation */}
       <Navbar
@@ -126,8 +136,8 @@ export function App() {
             <div className="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
             <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
               {lang === 'en' 
-                ? 'Loading PostGIS Geometries & Dynamic Risk Boundaries...' 
-                : 'PostGIS භූ-දත්ත හා අවදානම් කලාප පූරණය වෙමින් පවතී...'}
+                ? 'Loading LankaHealth Surveillance Map...' 
+                : 'ලංකාහෙල්ත් ඩෙංගු මර්දන සිතියම පූරණය වෙමින් පවතී...'}
             </p>
           </div>
         ) : currentView === 'dashboard' ? (
@@ -170,16 +180,16 @@ export function App() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-200 dark:border-slate-900 bg-white dark:bg-slate-950 py-6 px-4 text-xs text-slate-500 transition-colors duration-200">
+      <footer className={`border-t ${theme === 'dark' ? 'border-slate-850 bg-slate-950 text-slate-400' : 'border-slate-200 bg-white text-slate-600'} py-6 px-4 text-xs transition-colors duration-200`}>
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <span className="text-slate-900 dark:text-white font-bold">{t.brandTitle} {t.brandSubtitle}</span>
+            <span className={`${theme === 'dark' ? 'text-white' : 'text-slate-900'} font-bold`}>{t.brandTitle} {t.brandSubtitle}</span>
             <span>•</span>
             <span>{t.footerSubtitle}</span>
           </div>
-          <div className="flex items-center gap-4 text-slate-600 dark:text-slate-400">
-            <span className="flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> {t.rlsEnforced}
+          <div className="flex items-center gap-4">
+            <span className="flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400">
+              <ShieldCheck className="w-3.5 h-3.5" /> {t.rlsEnforced}
             </span>
             <span>{t.spatialIndexes}</span>
             <span>{t.wgs84}</span>

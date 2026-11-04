@@ -33,3 +33,4 @@ psql "postgresql://postgres:[YOUR-PASSWORD]@[YOUR-DB-HOST]:5432/postgres" -f dat
 psql "postgresql://postgres:[YOUR-PASSWORD]@[YOUR-DB-HOST]:5432/postgres" -f database/02_rpc_functions.sql
 psql "postgresql://postgres:[YOUR-PASSWORD]@[YOUR-DB-HOST]:5432/postgres" -f database/03_seed_sri_lanka.sql
 ```
+

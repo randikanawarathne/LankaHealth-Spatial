@@ -169,3 +169,4 @@ insert into public.outbreak_reports (id, report_type, description, status, locat
     ST_SetSRID(ST_MakePoint(80.2205, 6.0540), 4326)::geography,
     now() - interval '1 hour'
 );
+

@@ -7,6 +7,28 @@ const STORAGE_KEY_REPORTS = 'lankahealth_reports_v1';
 const STORAGE_KEY_ZONES = 'lankahealth_zones_v1';
 const STORAGE_KEY_OFFLINE_QUEUE = 'lankahealth_offline_queue_v1';
 const STORAGE_KEY_CONFIG = 'lankahealth_supabase_config_v1';
+const STORAGE_KEY_MAP = 'lankahealth_map_config_v1';
+
+export type MapProvider = 'carto' | 'osm' | 'mapbox';
+
+export interface MapConfig {
+  provider: MapProvider;
+  mapboxToken?: string;
+}
+
+export function getStoredMapConfig(): MapConfig {
+  const saved = localStorage.getItem(STORAGE_KEY_MAP);
+  if (saved) {
+    try {
+      return JSON.parse(saved);
+    } catch {}
+  }
+  return { provider: 'carto', mapboxToken: '' };
+}
+
+export function saveStoredMapConfig(cfg: MapConfig) {
+  localStorage.setItem(STORAGE_KEY_MAP, JSON.stringify(cfg));
+}
 
 export interface SupabaseConfig {
   url: string;
@@ -395,3 +417,4 @@ export function resetToSeedData() {
   localStorage.setItem(STORAGE_KEY_ZONES, JSON.stringify(INITIAL_RISK_ZONES));
   localStorage.removeItem(STORAGE_KEY_OFFLINE_QUEUE);
 }
+

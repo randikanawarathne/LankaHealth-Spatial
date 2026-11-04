@@ -99,3 +99,4 @@ begin
     order by total_reports desc;
 end;
 $$ language plpgsql security definer;
+

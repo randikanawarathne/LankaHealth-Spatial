@@ -196,3 +196,4 @@ export const INITIAL_OUTBREAK_REPORTS: OutbreakReport[] = [
     created_at: new Date(Date.now() - 1000 * 60 * 55).toISOString(),
   },
 ];
+

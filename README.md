@@ -110,3 +110,4 @@ Uses the spatial overlap operator (`location && ST_MakeEnvelope(...)::geography`
 ---
 
 *LankaHealth Spatial · National Vector Surveillance Platform · Sri Lanka · 2026*
+

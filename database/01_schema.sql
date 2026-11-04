@@ -110,3 +110,4 @@ drop policy if exists "Admin Officer Manage Zones" on public.risk_zones;
 create policy "Admin Officer Manage Zones"
     on public.risk_zones for all
     using (auth.role() in ('authenticated', 'service_role'));
+

@@ -1,21 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Smartphone, 
-  MapPin, 
   Camera, 
   Send, 
   Wifi, 
   WifiOff, 
-  AlertTriangle, 
   CheckCircle2, 
   ShieldAlert, 
-  RefreshCw,
-  BellRing,
-  Navigation,
-  Compass,
-  Layers
+  Navigation, 
+  Layers 
 } from 'lucide-react';
 import { RiskZone, ReportType, ProximityAlert } from '../types';
+import { Language, translations } from '../lib/translations';
 import { 
   submitIncidentReport, 
   checkProximityAlerts, 
@@ -26,13 +22,17 @@ import {
 interface CitizenMobileViewProps {
   zones: RiskZone[];
   onReportSubmitted: () => void;
+  lang: Language;
 }
 
 export const CitizenMobileView: React.FC<CitizenMobileViewProps> = ({
   zones,
   onReportSubmitted,
+  lang,
 }) => {
-  // Mobile device GPS state (defaults to Colombo Borella)
+  const t = translations[lang];
+
+  // Mobile device GPS state (defaults to Colombo Borella hotspot)
   const [deviceCoords, setDeviceCoords] = useState<{ lat: number; lng: number }>({
     lat: 6.9147,
     lng: 79.8778,
@@ -53,7 +53,6 @@ export const CitizenMobileView: React.FC<CitizenMobileViewProps> = ({
   const [isTrackingActive, setIsTrackingActive] = useState<boolean>(true);
   const [lastCheckTime, setLastCheckTime] = useState<string>('Just now');
 
-  // Load offline queue count
   useEffect(() => {
     setOfflineQueueCount(getOfflineQueue().length);
   }, []);
@@ -73,7 +72,7 @@ export const CitizenMobileView: React.FC<CitizenMobileViewProps> = ({
     };
 
     performProximityScan();
-    const interval = setInterval(performProximityScan, 6000); // Polls every 6s to simulate low-power background thread
+    const interval = setInterval(performProximityScan, 6000);
     return () => clearInterval(interval);
   }, [deviceCoords, zones, isTrackingActive]);
 
@@ -95,24 +94,22 @@ export const CitizenMobileView: React.FC<CitizenMobileViewProps> = ({
       },
       (err) => {
         console.warn('GPS acquisition error:', err.message);
-        alert(`Hardware GPS not acquired: ${err.message}. Retaining simulated location.`);
+        alert(`Hardware GPS error: ${err.message}. Retaining simulated location.`);
         setGpsStatus('simulated');
       },
       { enableHighAccuracy: true, timeout: 8000 }
     );
   };
 
-  // Simulate entering specific hotspots
   const setHotspotLocation = (title: string, lat: number, lng: number) => {
     setDeviceCoords({ lat, lng });
     setGpsStatus('simulated');
   };
 
-  // Submit Report
   const handleSubmitReport = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!description.trim()) {
-      alert('Please enter a short incident description.');
+      alert(lang === 'en' ? 'Please enter a short incident description.' : 'කරුණාකර කෙටි විස්තරයක් ඇතුළත් කරන්න.');
       return;
     }
 
@@ -132,10 +129,10 @@ export const CitizenMobileView: React.FC<CitizenMobileViewProps> = ({
 
     if (result.success) {
       if (result.queued) {
-        setSubmitSuccess('Offline: Report cached in device memory. It will sync automatically when signal restores.');
+        setSubmitSuccess(t.reportSuccessOffline);
         setOfflineQueueCount(getOfflineQueue().length);
       } else {
-        setSubmitSuccess('Report transmitted to National Health Center in under 3 seconds!');
+        setSubmitSuccess(t.reportSuccessOnline);
         setDescription('');
         setSelectedPhoto(null);
         onReportSubmitted();
@@ -146,7 +143,6 @@ export const CitizenMobileView: React.FC<CitizenMobileViewProps> = ({
     }
   };
 
-  // Flush offline queue when reconnected
   const handleToggleNetwork = async () => {
     const nextState = !networkOnline;
     setNetworkOnline(nextState);
@@ -154,7 +150,10 @@ export const CitizenMobileView: React.FC<CitizenMobileViewProps> = ({
     if (nextState) {
       const synced = await flushOfflineQueue();
       if (synced > 0) {
-        alert(`Cellular signal restored: Successfully transmitted ${synced} locally cached reports!`);
+        alert(lang === 'en' 
+          ? `Cellular signal restored: Successfully transmitted ${synced} locally cached reports!` 
+          : `සංඥා යථා තත්ත්වයට පත් විය: සුරැකි වාර්තා ${synced}ක් සාර්ථකව යවන ලදී!`
+        );
         onReportSubmitted();
       }
       setOfflineQueueCount(getOfflineQueue().length);
@@ -168,7 +167,7 @@ export const CitizenMobileView: React.FC<CitizenMobileViewProps> = ({
       <div className="lg:col-span-5 flex justify-center">
         
         {/* Realistic Mobile Device Frame */}
-        <div className="w-full max-w-[380px] bg-slate-900 border-4 border-slate-800 rounded-[2.5rem] shadow-2xl overflow-hidden p-3 relative ring-1 ring-slate-700/50">
+        <div className="w-full max-w-[380px] bg-slate-900 border-4 border-slate-700 dark:border-slate-800 rounded-[2.5rem] shadow-2xl overflow-hidden p-3 relative ring-1 ring-slate-600/30">
           
           {/* Speaker notch */}
           <div className="w-28 h-4 bg-slate-800 rounded-b-xl mx-auto mb-2 flex items-center justify-center">
@@ -176,12 +175,12 @@ export const CitizenMobileView: React.FC<CitizenMobileViewProps> = ({
           </div>
 
           {/* Internal Mobile Screen */}
-          <div className="bg-slate-950 rounded-[2rem] border border-slate-800/80 p-4 min-h-[640px] flex flex-col justify-between text-slate-100">
+          <div className="bg-slate-950 rounded-[2rem] border border-slate-800 p-4 min-h-[640px] flex flex-col justify-between text-slate-100">
             
             {/* Mobile Top Bar */}
             <div>
               <div className="flex items-center justify-between text-[11px] text-slate-400 mb-3 pb-2 border-b border-slate-800/60">
-                <span className="font-semibold text-white">LankaHealth Citizen</span>
+                <span className="font-semibold text-white">{t.mobileHeader}</span>
                 <div className="flex items-center gap-2">
                   <span className="flex items-center gap-1">
                     {networkOnline ? (
@@ -199,14 +198,14 @@ export const CitizenMobileView: React.FC<CitizenMobileViewProps> = ({
                 </div>
               </div>
 
-              {/* Proximity Alert Banner (Triggered when inside risk circle) */}
+              {/* Proximity Alert Banner */}
               {activeAlerts.length > 0 ? (
                 <div className="mb-3 p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 animate-pulse">
                   <div className="flex items-start gap-2">
                     <ShieldAlert className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
                     <div>
                       <div className="text-xs font-bold text-rose-200 uppercase tracking-wide flex items-center gap-1.5">
-                        <span>High Risk Danger Zone</span>
+                        <span>{t.dangerZoneAlert}</span>
                         <span className="text-[10px] px-1.5 py-0.2 rounded bg-rose-500 text-white font-bold">
                           {activeAlerts[0].danger_level}
                         </span>
@@ -215,7 +214,7 @@ export const CitizenMobileView: React.FC<CitizenMobileViewProps> = ({
                         {activeAlerts[0].title}
                       </p>
                       <p className="text-[10px] text-rose-300/80 mt-1 font-mono">
-                        Distance to centroid: {activeAlerts[0].distance_meters}m (Inside {activeAlerts[0].radius_meters}m boundary)
+                        {lang === 'en' ? 'Distance to centroid' : 'කේන්ද්‍රයට දුර'}: {activeAlerts[0].distance_meters}m (Inside {activeAlerts[0].radius_meters}m)
                       </p>
                     </div>
                   </div>
@@ -224,7 +223,7 @@ export const CitizenMobileView: React.FC<CitizenMobileViewProps> = ({
                 <div className="mb-3 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                    <span className="text-[11px] font-medium">Safe Zone: No active clusters within 1km</span>
+                    <span className="text-[11px] font-medium">{t.safeZoneMsg}</span>
                   </div>
                   <span className="text-[9px] text-slate-500 font-mono">{lastCheckTime}</span>
                 </div>
@@ -233,9 +232,9 @@ export const CitizenMobileView: React.FC<CitizenMobileViewProps> = ({
               {/* GPS Coordinates Bar */}
               <div className="bg-slate-900/90 rounded-xl p-2.5 border border-slate-800 text-[11px] mb-3 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Navigation className="w-3.5 h-3.5 text-emerald-400 animate-spin-slow" />
+                  <Navigation className="w-3.5 h-3.5 text-emerald-400" />
                   <div>
-                    <span className="text-slate-400 block text-[9px] uppercase font-bold">Geo-Location Point</span>
+                    <span className="text-slate-400 block text-[9px] uppercase font-bold">{t.geoLocationPoint}</span>
                     <span className="font-mono text-slate-200 font-semibold">
                       {deviceCoords.lat.toFixed(4)}°N, {deviceCoords.lng.toFixed(4)}°E
                     </span>
@@ -246,7 +245,7 @@ export const CitizenMobileView: React.FC<CitizenMobileViewProps> = ({
                     ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
                     : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
                 }`}>
-                  {gpsStatus === 'hardware' ? 'Hardware GPS' : 'Simulated GPS'}
+                  {gpsStatus === 'hardware' ? t.hardwareGps : t.simulatedGps}
                 </span>
               </div>
 
@@ -254,7 +253,7 @@ export const CitizenMobileView: React.FC<CitizenMobileViewProps> = ({
               <form onSubmit={handleSubmitReport} className="space-y-3">
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                    Select Incident Nature
+                    {t.selectIncidentNature}
                   </label>
                   <div className="grid grid-cols-2 gap-2">
                     <button
@@ -267,8 +266,8 @@ export const CitizenMobileView: React.FC<CitizenMobileViewProps> = ({
                       }`}
                     >
                       <div className="text-base mb-0.5">💧</div>
-                      <div className="text-xs font-bold">Breeding Site</div>
-                      <div className="text-[10px] text-slate-400">Stagnant water, waste</div>
+                      <div className="text-xs font-bold">{t.breedingSite}</div>
+                      <div className="text-[10px] text-slate-400">{t.breedingSiteDesc}</div>
                     </button>
 
                     <button
@@ -281,30 +280,30 @@ export const CitizenMobileView: React.FC<CitizenMobileViewProps> = ({
                       }`}
                     >
                       <div className="text-base mb-0.5">🚨</div>
-                      <div className="text-xs font-bold">Suspected Case</div>
-                      <div className="text-[10px] text-slate-400">Continuous high fever</div>
+                      <div className="text-xs font-bold">{t.suspectedCase}</div>
+                      <div className="text-[10px] text-slate-400">{t.suspectedCaseDesc}</div>
                     </button>
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                    Observation Notes
+                    {t.observationNotes}
                   </label>
                   <textarea
                     rows={3}
-                    placeholder="E.g., Open discarded tires holding water near residential boundary..."
+                    placeholder={t.observationPlaceholder}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
                   />
                 </div>
 
-                {/* Photo Attachment Simulation */}
+                {/* Photo Attachment */}
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="text-[11px] font-semibold text-slate-300">
-                      Geo-tagged Imagery (Optional)
+                      {t.geoTaggedImagery}
                     </label>
                     {selectedPhoto && (
                       <button
@@ -312,7 +311,7 @@ export const CitizenMobileView: React.FC<CitizenMobileViewProps> = ({
                         onClick={() => setSelectedPhoto(null)}
                         className="text-[10px] text-rose-400 underline"
                       >
-                        Remove
+                        {t.removePhoto}
                       </button>
                     )}
                   </div>
@@ -325,16 +324,14 @@ export const CitizenMobileView: React.FC<CitizenMobileViewProps> = ({
                       </div>
                     </div>
                   ) : (
-                    <div className="flex gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedPhoto('https://images.unsplash.com/photo-1584467735871-8e85353a8413?w=500&auto=format&fit=crop&q=60')}
-                        className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs text-slate-300 transition-colors"
-                      >
-                        <Camera className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>Attach Field Photo</span>
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedPhoto('https://images.unsplash.com/photo-1584467735871-8e85353a8413?w=500&auto=format&fit=crop&q=60')}
+                      className="w-full flex items-center justify-center gap-1.5 py-2 px-3 bg-slate-900 hover:bg-slate-800 border border-slate-800 rounded-xl text-xs text-slate-300 transition-colors"
+                    >
+                      <Camera className="w-3.5 h-3.5 text-emerald-400" />
+                      <span>{t.attachPhoto}</span>
+                    </button>
                   )}
                 </div>
 
@@ -345,11 +342,10 @@ export const CitizenMobileView: React.FC<CitizenMobileViewProps> = ({
                   className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-bold text-xs shadow-lg shadow-emerald-950 flex items-center justify-center gap-2 hover:opacity-95 transition-opacity disabled:opacity-50"
                 >
                   <Send className="w-3.5 h-3.5" />
-                  <span>{submitting ? 'Transmitting to PostGIS...' : 'Transmit Report (< 30s SLA)'}</span>
+                  <span>{submitting ? t.transmittingBtn : t.transmitBtn}</span>
                 </button>
               </form>
 
-              {/* Success Notification Alert */}
               {submitSuccess && (
                 <div className="mt-3 p-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] flex items-center gap-2 animate-bounce">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -358,14 +354,14 @@ export const CitizenMobileView: React.FC<CitizenMobileViewProps> = ({
               )}
             </div>
 
-            {/* Offline Cache Queue Status at bottom */}
+            {/* Offline Cache Queue Status */}
             <div className="pt-3 border-t border-slate-800/80 text-[10px] text-slate-500 flex items-center justify-between">
-              <span>Local Staging Memory</span>
+              <span>{t.localStagingMemory}</span>
               <span className="font-semibold text-slate-400">
                 {offlineQueueCount > 0 ? (
-                  <span className="text-amber-400">{offlineQueueCount} Staged Reports</span>
+                  <span className="text-amber-400">{t.stagedReports(offlineQueueCount)}</span>
                 ) : (
-                  <span className="text-emerald-400">Queue Synced</span>
+                  <span className="text-emerald-400">{t.queueSynced}</span>
                 )}
               </span>
             </div>
@@ -378,14 +374,13 @@ export const CitizenMobileView: React.FC<CitizenMobileViewProps> = ({
       {/* Right Column: Mobile Field Controls & Testing Deck */}
       <div className="lg:col-span-7 space-y-4">
         
-        {/* Device Controls Card */}
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 shadow-xl">
-          <h3 className="text-sm font-bold text-white flex items-center gap-2 mb-2">
-            <Smartphone className="w-4 h-4 text-emerald-400" />
-            <span>Dual-Platform Field Emulation Console</span>
+        <div className="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xl transition-colors duration-200">
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2 mb-2">
+            <Smartphone className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            <span>{t.emulationConsoleTitle}</span>
           </h3>
-          <p className="text-xs text-slate-400 mb-4 leading-relaxed">
-            Test the citizen mobile interface under various real-world conditions: hardware GPS positioning, remote cellular signal drops, and automatic PostGIS radial alert geofencing.
+          <p className="text-xs text-slate-500 dark:text-slate-400 mb-4 leading-relaxed">
+            {t.emulationConsoleDesc}
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
@@ -393,12 +388,12 @@ export const CitizenMobileView: React.FC<CitizenMobileViewProps> = ({
             {/* GPS Hardware Button */}
             <button
               onClick={acquireHardwareGps}
-              className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-left transition-colors"
+              className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-left transition-colors"
             >
-              <Navigation className="w-4 h-4 text-emerald-400 shrink-0" />
+              <Navigation className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <div>
-                <div className="text-xs font-semibold text-white">Acquire Physical GPS</div>
-                <div className="text-[10px] text-slate-400">Use browser HTML5 Geolocation API</div>
+                <div className="text-xs font-semibold text-slate-900 dark:text-white">{t.acquirePhysicalGps}</div>
+                <div className="text-[10px] text-slate-500 dark:text-slate-400">{t.browserGpsDesc}</div>
               </div>
             </button>
 
@@ -407,21 +402,21 @@ export const CitizenMobileView: React.FC<CitizenMobileViewProps> = ({
               onClick={handleToggleNetwork}
               className={`flex items-center gap-2.5 p-3 rounded-xl border text-left transition-colors ${
                 networkOnline
-                  ? 'bg-slate-950 hover:bg-slate-800 border-slate-800 text-white'
-                  : 'bg-rose-950/40 border-rose-500/40 text-rose-200'
+                  ? 'bg-slate-50 dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white'
+                  : 'bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-500/40 text-rose-700 dark:text-rose-200'
               }`}
             >
               {networkOnline ? (
-                <Wifi className="w-4 h-4 text-emerald-400 shrink-0" />
+                <Wifi className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
               ) : (
-                <WifiOff className="w-4 h-4 text-rose-400 shrink-0" />
+                <WifiOff className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
               )}
               <div>
                 <div className="text-xs font-semibold">
-                  {networkOnline ? 'Simulate Signal Drop' : 'Restore Cellular Signal'}
+                  {networkOnline ? t.simulateSignalDrop : t.restoreCellular}
                 </div>
-                <div className="text-[10px] text-slate-400">
-                  {networkOnline ? 'Test offline memory queue' : 'Trigger auto-sync upload'}
+                <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                  {networkOnline ? t.testOfflineQueue : t.triggerAutoSync}
                 </div>
               </div>
             </button>
@@ -429,48 +424,48 @@ export const CitizenMobileView: React.FC<CitizenMobileViewProps> = ({
           </div>
 
           {/* Quick Coordinate Hotspot Jumpers */}
-          <div className="border-t border-slate-800 pt-3">
-            <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-2">
-              Teleport GPS to High-Risk PostGIS Geofences:
+          <div className="border-t border-slate-200 dark:border-slate-800 pt-3">
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-2">
+              {t.teleportTitle}
             </span>
             <div className="flex flex-wrap gap-2">
               <button
                 onClick={() => setHotspotLocation('Colombo Borella', 6.9147, 79.8778)}
-                className="px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-rose-500/30 text-rose-300 text-xs font-medium"
+                className="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-800 border border-rose-300 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-medium"
               >
-                🔴 Colombo Borella (Inside 950m Geofence)
+                🔴 {t.colomboBorella} (950m Geofence)
               </button>
               <button
                 onClick={() => setHotspotLocation('Negombo Lagoon', 7.2008, 79.8737)}
-                className="px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-rose-500/30 text-rose-300 text-xs font-medium"
+                className="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-800 border border-rose-300 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-medium"
               >
-                🔴 Negombo Lagoon (Inside 1200m Geofence)
+                🔴 {t.negombo} (1200m Geofence)
               </button>
               <button
                 onClick={() => setHotspotLocation('Safe Zone (Nuwara Eliya)', 6.9497, 80.7891)}
-                className="px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-emerald-500/30 text-emerald-300 text-xs font-medium"
+                className="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-800 border border-emerald-300 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-medium"
               >
-                🟢 Nuwara Eliya (Safe Zone Outside Geofences)
+                🟢 {t.safeZoneTeleport}
               </button>
             </div>
           </div>
         </div>
 
         {/* Technical Architecture Notes */}
-        <div className="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5 text-xs text-slate-400 space-y-3">
-          <h4 className="font-semibold text-slate-200 flex items-center gap-1.5 text-xs uppercase tracking-wider">
-            <Layers className="w-3.5 h-3.5 text-emerald-400" />
+        <div className="bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 rounded-2xl p-5 text-xs text-slate-600 dark:text-slate-400 space-y-3 transition-colors duration-200">
+          <h4 className="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5 text-xs uppercase tracking-wider">
+            <Layers className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             <span>Mobile Client Architecture Details</span>
           </h4>
           <ul className="space-y-2 list-disc list-inside">
             <li>
-              <strong className="text-slate-300">WKT Point Serialization:</strong> Coordinates are transmitted directly as <code className="text-emerald-400 font-mono">POINT(lng lat)</code> matching the PostGIS <code className="text-emerald-400 font-mono">geography(Point, 4326)</code> schema.
+              <strong className="text-slate-800 dark:text-slate-300">WKT Point Serialization:</strong> Coordinates are transmitted as <code className="text-emerald-600 dark:text-emerald-400 font-mono">POINT(lng lat)</code> matching the PostGIS <code className="text-emerald-600 dark:text-emerald-400 font-mono">geography(Point, 4326)</code> schema.
             </li>
             <li>
-              <strong className="text-slate-300">Background Worker:</strong> In native Flutter/React Native builds, a background foreground service calls <code className="text-emerald-400 font-mono">check_proximity_alerts</code> with an exponential backoff geofence radius.
+              <strong className="text-slate-800 dark:text-slate-300">Background Worker:</strong> In native Flutter/React Native builds, a background foreground service calls <code className="text-emerald-600 dark:text-emerald-400 font-mono">check_proximity_alerts</code> with an exponential backoff geofence radius.
             </li>
             <li>
-              <strong className="text-slate-300">Offline Fallback:</strong> If cellular reception drops in rural areas, reports are encrypted in SQLite/IndexedDB and flushed on <code className="text-emerald-400 font-mono">window.ononline</code>.
+              <strong className="text-slate-800 dark:text-slate-300">Offline Fallback:</strong> If cellular reception drops in rural areas, reports are saved to IndexedDB and flushed automatically on <code className="text-emerald-600 dark:text-emerald-400 font-mono">window.ononline</code>.
             </li>
           </ul>
         </div>

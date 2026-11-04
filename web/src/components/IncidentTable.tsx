@@ -1,17 +1,14 @@
 import React, { useState } from 'react';
-import { OutbreakReport, ReportStatus, ReportType, FilterState } from '../types';
+import { OutbreakReport, ReportStatus, FilterState } from '../types';
 import { formatTimeAgo } from '../lib/geoUtils';
+import { Language, translations } from '../lib/translations';
 import { 
   Filter, 
   Search, 
-  MapPin, 
   CheckCircle, 
   Clock, 
-  AlertOctagon, 
-  ExternalLink,
-  ChevronRight,
-  Shield,
-  Eye
+  Shield, 
+  Eye 
 } from 'lucide-react';
 
 interface IncidentTableProps {
@@ -19,6 +16,7 @@ interface IncidentTableProps {
   onStatusChange: (id: string, newStatus: ReportStatus) => void;
   onSelectOnMap: (id: string) => void;
   selectedReportId?: string | null;
+  lang: Language;
 }
 
 export const IncidentTable: React.FC<IncidentTableProps> = ({
@@ -26,7 +24,10 @@ export const IncidentTable: React.FC<IncidentTableProps> = ({
   onStatusChange,
   onSelectOnMap,
   selectedReportId,
+  lang,
 }) => {
+  const t = translations[lang];
+
   const [filter, setFilter] = useState<FilterState>({
     reportType: 'all',
     status: 'all',
@@ -35,10 +36,8 @@ export const IncidentTable: React.FC<IncidentTableProps> = ({
     searchQuery: '',
   });
 
-  // Extract unique districts
   const districts = Array.from(new Set(reports.map((r) => r.district || 'Western Province'))).sort();
 
-  // Filtered reports
   const filteredReports = reports.filter((r) => {
     if (filter.reportType !== 'all' && r.report_type !== filter.reportType) return false;
     if (filter.status !== 'all' && r.status !== filter.status) return false;
@@ -56,57 +55,57 @@ export const IncidentTable: React.FC<IncidentTableProps> = ({
     switch (status) {
       case 'pending':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
-            <Clock className="w-3 h-3" /> Pending
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+            <Clock className="w-3 h-3" /> {t.statusPending}
           </span>
         );
       case 'investigating':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">
-            <Search className="w-3 h-3" /> Investigating
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+            <Search className="w-3 h-3" /> {t.statusInvestigating}
           </span>
         );
       case 'action_taken':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-500/10 text-purple-400 border border-purple-500/20">
-            <Shield className="w-3 h-3" /> Action Taken
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20">
+            <Shield className="w-3 h-3" /> {t.statusActionTaken}
           </span>
         );
       case 'resolved':
         return (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-            <CheckCircle className="w-3 h-3" /> Resolved
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <CheckCircle className="w-3 h-3" /> {t.statusResolved}
           </span>
         );
     }
   };
 
   return (
-    <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 lg:p-6 shadow-xl">
+    <div className="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 lg:p-6 shadow-xl transition-colors duration-200">
       
       {/* Header and Filter Matrix */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5 pb-4 border-b border-slate-800">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5 pb-4 border-b border-slate-200 dark:border-slate-800">
         <div>
-          <h2 className="text-base font-bold text-white flex items-center gap-2">
-            <span>Incident Triage & Vector Logs</span>
-            <span className="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-xs font-mono">
-              {filteredReports.length} of {reports.length}
+          <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <span>{t.incidentTriageTitle}</span>
+            <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-mono">
+              {filteredReports.length} / {reports.length}
             </span>
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
-            Real-time field officer dispatch and incident status lifecycle
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            {t.incidentTriageSubtitle}
           </p>
         </div>
 
         {/* Search bar */}
         <div className="relative w-full md:w-64">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
-            placeholder="Search descriptions, districts..."
+            placeholder={t.searchPlaceholder}
             value={filter.searchQuery}
             onChange={(e) => setFilter({ ...filter, searchQuery: e.target.value })}
-            className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-1.5 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-emerald-500 transition-colors"
+            className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl pl-9 pr-3 py-1.5 text-xs text-slate-900 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-emerald-500 transition-colors"
           />
         </div>
       </div>
@@ -114,40 +113,40 @@ export const IncidentTable: React.FC<IncidentTableProps> = ({
       {/* Filter Chips Bar */}
       <div className="flex flex-wrap items-center gap-2 mb-4 text-xs">
         <span className="text-slate-500 flex items-center gap-1 font-medium">
-          <Filter className="w-3.5 h-3.5" /> Filters:
+          <Filter className="w-3.5 h-3.5" /> {t.filtersLabel}
         </span>
 
         {/* Type Filter */}
         <select
           value={filter.reportType}
           onChange={(e) => setFilter({ ...filter, reportType: e.target.value as any })}
-          className="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-slate-300 text-xs focus:outline-none focus:border-emerald-500"
+          className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1 text-slate-700 dark:text-slate-300 text-xs focus:outline-none focus:border-emerald-500"
         >
-          <option value="all">All Report Types</option>
-          <option value="suspected_case">🚨 Suspected Cases</option>
-          <option value="breeding_site">💧 Breeding Sites</option>
+          <option value="all">{t.allTypes}</option>
+          <option value="suspected_case">🚨 {t.suspectedCase}</option>
+          <option value="breeding_site">💧 {t.breedingSite}</option>
         </select>
 
         {/* Status Filter */}
         <select
           value={filter.status}
           onChange={(e) => setFilter({ ...filter, status: e.target.value as any })}
-          className="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-slate-300 text-xs focus:outline-none focus:border-emerald-500"
+          className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1 text-slate-700 dark:text-slate-300 text-xs focus:outline-none focus:border-emerald-500"
         >
-          <option value="all">All Statuses</option>
-          <option value="pending">Pending</option>
-          <option value="investigating">Investigating</option>
-          <option value="action_taken">Action Taken</option>
-          <option value="resolved">Resolved</option>
+          <option value="all">{t.allStatuses}</option>
+          <option value="pending">{t.statusPending}</option>
+          <option value="investigating">{t.statusInvestigating}</option>
+          <option value="action_taken">{t.statusActionTaken}</option>
+          <option value="resolved">{t.statusResolved}</option>
         </select>
 
         {/* District Filter */}
         <select
           value={filter.district}
           onChange={(e) => setFilter({ ...filter, district: e.target.value })}
-          className="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-slate-300 text-xs focus:outline-none focus:border-emerald-500"
+          className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1 text-slate-700 dark:text-slate-300 text-xs focus:outline-none focus:border-emerald-500"
         >
-          <option value="all">All Districts</option>
+          <option value="all">{t.allDistricts}</option>
           {districts.map((d) => (
             <option key={d} value={d}>
               {d}
@@ -158,31 +157,31 @@ export const IncidentTable: React.FC<IncidentTableProps> = ({
         {(filter.reportType !== 'all' || filter.status !== 'all' || filter.district !== 'all' || filter.searchQuery) && (
           <button
             onClick={() => setFilter({ reportType: 'all', status: 'all', district: 'all', riskLevel: 'all', searchQuery: '' })}
-            className="text-emerald-400 hover:text-emerald-300 text-xs underline underline-offset-2 ml-auto"
+            className="text-emerald-600 dark:text-emerald-400 hover:underline text-xs ml-auto"
           >
-            Clear Filters
+            {t.clearFilters}
           </button>
         )}
       </div>
 
       {/* Table */}
-      <div className="overflow-x-auto rounded-xl border border-slate-800">
+      <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
         <table className="w-full text-left text-xs border-collapse">
           <thead>
-            <tr className="bg-slate-950 border-b border-slate-800 text-slate-400 uppercase tracking-wider font-semibold text-[10px]">
-              <th className="py-3 px-3">Type</th>
-              <th className="py-3 px-3">Incident Description</th>
-              <th className="py-3 px-3">District & Coordinates</th>
-              <th className="py-3 px-3">Status</th>
-              <th className="py-3 px-3">Age</th>
-              <th className="py-3 px-3 text-right">Actions</th>
+            <tr className="bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 uppercase tracking-wider font-semibold text-[10px]">
+              <th className="py-3 px-3">{t.colType}</th>
+              <th className="py-3 px-3">{t.colDescription}</th>
+              <th className="py-3 px-3">{t.colLocation}</th>
+              <th className="py-3 px-3">{t.colStatus}</th>
+              <th className="py-3 px-3">{t.colAge}</th>
+              <th className="py-3 px-3 text-right">{t.colActions}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/60 font-sans">
+          <tbody className="divide-y divide-slate-200 dark:divide-slate-800/60 font-sans">
             {filteredReports.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-8 text-center text-slate-500">
-                  No incident reports match the active filters.
+                <td colSpan={6} className="py-8 text-center text-slate-400 dark:text-slate-500">
+                  {t.noReportsFound}
                 </td>
               </tr>
             ) : (
@@ -191,72 +190,64 @@ export const IncidentTable: React.FC<IncidentTableProps> = ({
                 return (
                   <tr
                     key={report.id}
-                    className={`transition-colors group hover:bg-slate-800/40 ${
-                      isSelected ? 'bg-emerald-950/30 border-l-2 border-emerald-500' : ''
+                    className={`transition-colors group hover:bg-slate-50 dark:hover:bg-slate-800/40 ${
+                      isSelected ? 'bg-emerald-50 dark:bg-emerald-950/30 border-l-2 border-emerald-500' : ''
                     }`}
                   >
-                    {/* Type Column */}
                     <td className="py-3 px-3 whitespace-nowrap">
                       {report.report_type === 'suspected_case' ? (
-                        <div className="flex items-center gap-1.5 text-rose-400 font-semibold">
+                        <div className="flex items-center gap-1.5 text-rose-600 dark:text-rose-400 font-semibold">
                           <span className="w-2 h-2 rounded-full bg-rose-500"></span>
-                          <span>Suspected Case</span>
+                          <span>{t.suspectedCase}</span>
                         </div>
                       ) : (
-                        <div className="flex items-center gap-1.5 text-amber-400 font-semibold">
+                        <div className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400 font-semibold">
                           <span className="w-2 h-2 rounded-full bg-amber-500"></span>
-                          <span>Breeding Site</span>
+                          <span>{t.breedingSite}</span>
                         </div>
                       )}
                     </td>
 
-                    {/* Description Column */}
                     <td className="py-3 px-3 max-w-xs md:max-w-md">
-                      <p className="text-slate-200 line-clamp-2 leading-relaxed font-medium">
+                      <p className="text-slate-800 dark:text-slate-200 line-clamp-2 leading-relaxed font-medium">
                         {report.description}
                       </p>
                     </td>
 
-                    {/* District & Coordinates */}
                     <td className="py-3 px-3 whitespace-nowrap">
-                      <div className="text-slate-300 font-medium">{report.district || 'Colombo'}</div>
-                      <div className="text-[10px] text-slate-500 font-mono">
+                      <div className="text-slate-800 dark:text-slate-300 font-medium">{report.district || 'Colombo'}</div>
+                      <div className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">
                         {report.lat.toFixed(4)}°N, {report.lng.toFixed(4)}°E
                       </div>
                     </td>
 
-                    {/* Status Column */}
                     <td className="py-3 px-3 whitespace-nowrap">
                       {getStatusBadge(report.status)}
                     </td>
 
-                    {/* Age Column */}
-                    <td className="py-3 px-3 whitespace-nowrap text-slate-400">
+                    <td className="py-3 px-3 whitespace-nowrap text-slate-500 dark:text-slate-400">
                       {formatTimeAgo(report.created_at)}
                     </td>
 
-                    {/* Actions Column */}
                     <td className="py-3 px-3 whitespace-nowrap text-right">
                       <div className="flex items-center justify-end gap-1.5">
-                        
                         <button
                           onClick={() => onSelectOnMap(report.id)}
-                          title="Locate on GIS Map"
-                          className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors"
+                          title={t.locateOnMap}
+                          className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors"
                         >
                           <Eye className="w-3.5 h-3.5" />
                         </button>
 
-                        {/* Lifecycle change button */}
                         <select
                           value={report.status}
                           onChange={(e) => onStatusChange(report.id, e.target.value as ReportStatus)}
-                          className="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-300 focus:outline-none focus:border-emerald-500"
+                          className="bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-800 dark:text-slate-300 focus:outline-none focus:border-emerald-500"
                         >
-                          <option value="pending">Mark Pending</option>
-                          <option value="investigating">Mark Investigating</option>
-                          <option value="action_taken">Mark Action Taken</option>
-                          <option value="resolved">Mark Resolved</option>
+                          <option value="pending">{t.statusPending}</option>
+                          <option value="investigating">{t.statusInvestigating}</option>
+                          <option value="action_taken">{t.statusActionTaken}</option>
+                          <option value="resolved">{t.statusResolved}</option>
                         </select>
                       </div>
                     </td>

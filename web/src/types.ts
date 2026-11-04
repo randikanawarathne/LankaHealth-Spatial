@@ -49,3 +49,4 @@ export interface FilterState {
   riskLevel: 'all' | RiskLevel;
   searchQuery: string;
 }
+

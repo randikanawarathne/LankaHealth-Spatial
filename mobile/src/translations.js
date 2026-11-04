@@ -96,3 +96,4 @@ export const translations = {
     stagedCount: (count) => `වාර්තා ${count}ක් දුරකථනයේ සුරැකිව පවතී`,
   },
 };
+

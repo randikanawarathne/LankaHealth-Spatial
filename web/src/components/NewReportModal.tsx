@@ -256,3 +256,4 @@ export const NewReportModal: React.FC<NewReportModalProps> = ({
     </div>
   );
 };
+

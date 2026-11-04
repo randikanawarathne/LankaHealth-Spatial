@@ -1,46 +1,48 @@
 import React, { useState, useEffect } from 'react';
-import { Navbar } from './components/Navbar';
+import { Navbar, ActiveTab } from './components/Navbar';
 import { MetricsCards } from './components/MetricsCards';
 import { MapView } from './components/MapView';
 import { IncidentTable } from './components/IncidentTable';
 import { CitizenMobileView } from './components/CitizenMobileView';
+import { NewReportModal } from './components/NewReportModal';
 import { SupabaseConfigModal } from './components/SupabaseConfigModal';
 import { 
   fetchOutbreakReports, 
   fetchRiskZones, 
   updateReportStatus, 
-  getSupabase,
   getStoredMapConfig,
   MapConfig
 } from './lib/supabase';
 import { Language, translations } from './lib/translations';
-import { OutbreakReport, RiskZone, ReportStatus, BoundingBox } from './types';
+import { OutbreakReport, RiskZone, ReportStatus } from './types';
 import { ShieldCheck } from 'lucide-react';
 
 export function App() {
-  const [currentView, setCurrentView] = useState<'dashboard' | 'mobile'>('dashboard');
+  const [activeTab, setActiveTab] = useState<ActiveTab>('map');
   const [reports, setReports] = useState<OutbreakReport[]>([]);
   const [zones, setZones] = useState<RiskZone[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedReportId, setSelectedReportId] = useState<string | null>(null);
-  const [isConfigModalOpen, setIsConfigModalOpen] = useState<boolean>(false);
-  const [activeBBox, setActiveBBox] = useState<BoundingBox | null>(null);
 
-  // Language State: 'en' or 'si' (Sinhala)
+  // Modals state
+  const [isNewReportOpen, setIsNewReportOpen] = useState(false);
+  const [isConfigModalOpen, setIsConfigModalOpen] = useState(false);
+
+  // Language: defaults to Sinhala ('si')
   const [lang, setLang] = useState<Language>(() => {
     return (localStorage.getItem('lankahealth_lang_v1') as Language) || 'si';
   });
 
-  // Dark / Light Theme State (default: 'light' so it's clean and familiar, or remembered)
+  // Theme: defaults to 'light' for high clarity, clean SaaS look
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     const saved = localStorage.getItem('lankahealth_theme_v1');
     return (saved as 'dark' | 'light') || 'light';
   });
 
-  // Map Provider State (defaults to 'osm')
+  // Map Provider (defaults to 'osm' - OpenStreetMap)
   const [mapConfig, setMapConfig] = useState<MapConfig>(() => getStoredMapConfig());
 
-  // Apply class on both html and body for 100% reliable Tailwind theme toggle
+  // Apply dark / light class to root
   useEffect(() => {
     const root = document.documentElement;
     const body = document.body;
@@ -72,7 +74,6 @@ export function App() {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
-  const isSupabaseConnected = !!getSupabase();
   const t = translations[lang];
 
   const loadData = async () => {
@@ -86,7 +87,7 @@ export function App() {
       setZones(fetchedZones);
       setMapConfig(getStoredMapConfig());
     } catch (err) {
-      console.error('Failed to load geospatial data:', err);
+      console.error('Failed to load data:', err);
     } finally {
       setLoading(false);
     }
@@ -105,99 +106,111 @@ export function App() {
 
   const handleSelectOnMap = (id: string) => {
     setSelectedReportId(id);
-    window.scrollTo({ top: 120, behavior: 'smooth' });
+    setActiveTab('map');
   };
-
-  const criticalZoneCount = zones.filter((z) => z.level === 'critical').length;
 
   return (
     <div className={`min-h-screen ${theme === 'dark' ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'} flex flex-col font-sans transition-colors duration-200`}>
       
-      {/* Top Navigation */}
+      {/* Top Clean Navigation */}
       <Navbar
-        currentView={currentView}
-        onViewChange={setCurrentView}
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        onOpenNewReport={() => setIsNewReportOpen(true)}
         openConfigModal={() => setIsConfigModalOpen(true)}
-        criticalZoneCount={criticalZoneCount}
-        reportCount={reports.length}
-        isSupabaseConnected={isSupabaseConnected}
-        onRefreshData={loadData}
         lang={lang}
         onToggleLang={toggleLanguage}
         theme={theme}
         onToggleTheme={toggleTheme}
       />
 
-      {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-4 lg:p-6 space-y-5">
+      {/* Main Container */}
+      <main className="flex-1 max-w-7xl w-full mx-auto p-4 lg:p-8 space-y-6">
         
         {loading ? (
-          <div className="h-[60vh] flex flex-col items-center justify-center gap-3">
+          <div className="h-[65vh] flex flex-col items-center justify-center gap-3">
             <div className="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-              {lang === 'en' 
-                ? 'Loading LankaHealth Surveillance Map...' 
-                : 'ලංකාහෙල්ත් ඩෙංගු මර්දන සිතියම පූරණය වෙමින් පවතී...'}
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+              {lang === 'en' ? 'Loading LankaHealth System...' : 'ලංකාහෙල්ත් පද්ධතිය පූරණය වෙමින් පවතී...'}
             </p>
           </div>
-        ) : currentView === 'dashboard' ? (
-          /* Enterprise Web Portal (Health Management Suite) */
+        ) : (
           <>
+            {/* Always visible 4 executive KPI cards */}
             <MetricsCards reports={reports} zones={zones} lang={lang} />
 
-            {/* Interactive GIS Map */}
-            <MapView
-              reports={reports}
-              zones={zones}
-              onStatusChange={handleStatusChange}
-              onViewportChange={setActiveBBox}
-              selectedReportId={selectedReportId}
-              onSelectReport={(r) => setSelectedReportId(r ? r.id : null)}
-              lang={lang}
-              theme={theme}
-              mapProvider={mapConfig.provider}
-              mapboxToken={mapConfig.mapboxToken}
-            />
+            {/* Tab 1: Live Interactive Map */}
+            {activeTab === 'map' && (
+              <div className="space-y-4 animate-in fade-in duration-200">
+                <MapView
+                  reports={reports}
+                  zones={zones}
+                  onStatusChange={handleStatusChange}
+                  selectedReportId={selectedReportId}
+                  onSelectReport={(r) => setSelectedReportId(r ? r.id : null)}
+                  lang={lang}
+                  theme={theme}
+                  mapProvider={mapConfig.provider}
+                  mapboxToken={mapConfig.mapboxToken}
+                />
+              </div>
+            )}
 
-            {/* Incident Triage & Vector Logs */}
-            <IncidentTable
-              reports={reports}
-              onStatusChange={handleStatusChange}
-              onSelectOnMap={handleSelectOnMap}
-              selectedReportId={selectedReportId}
-              lang={lang}
-            />
+            {/* Tab 2: Incident Records Table */}
+            {activeTab === 'list' && (
+              <div className="space-y-4 animate-in fade-in duration-200">
+                <IncidentTable
+                  reports={reports}
+                  onStatusChange={handleStatusChange}
+                  onSelectOnMap={handleSelectOnMap}
+                  selectedReportId={selectedReportId}
+                  lang={lang}
+                />
+              </div>
+            )}
+
+            {/* Tab 3: Citizen Mobile App */}
+            {activeTab === 'mobile' && (
+              <div className="animate-in fade-in duration-200">
+                <CitizenMobileView
+                  zones={zones}
+                  onReportSubmitted={loadData}
+                  lang={lang}
+                />
+              </div>
+            )}
           </>
-        ) : (
-          /* Citizen Mobile Utility Interface */
-          <CitizenMobileView
-            zones={zones}
-            onReportSubmitted={loadData}
-            lang={lang}
-          />
         )}
 
       </main>
 
-      {/* Footer */}
-      <footer className={`border-t ${theme === 'dark' ? 'border-slate-850 bg-slate-950 text-slate-400' : 'border-slate-200 bg-white text-slate-600'} py-6 px-4 text-xs transition-colors duration-200`}>
+      {/* Clean Footer */}
+      <footer className={`border-t ${theme === 'dark' ? 'border-slate-800 bg-slate-950 text-slate-400' : 'border-slate-200 bg-white text-slate-500'} py-6 px-4 text-xs transition-colors duration-200`}>
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <span className={`${theme === 'dark' ? 'text-white' : 'text-slate-900'} font-bold`}>{t.brandTitle} {t.brandSubtitle}</span>
-            <span>•</span>
-            <span>{t.footerSubtitle}</span>
-          </div>
-          <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400">
-              <ShieldCheck className="w-3.5 h-3.5" /> {t.rlsEnforced}
+            <span className={`${theme === 'dark' ? 'text-white' : 'text-slate-900'} font-bold`}>
+              🇱🇰 {t.brandTitle}
             </span>
-            <span>{t.spatialIndexes}</span>
-            <span>{t.wgs84}</span>
+            <span>•</span>
+            <span>{t.footerNote}</span>
+          </div>
+          <div className="flex items-center gap-4 text-emerald-600 dark:text-emerald-400 font-semibold">
+            <span className="flex items-center gap-1.5">
+              <ShieldCheck className="w-4 h-4" /> {t.footerMinistry}
+            </span>
           </div>
         </div>
       </footer>
 
-      {/* Database & Map Settings Modal */}
+      {/* New Report Modal */}
+      <NewReportModal
+        isOpen={isNewReportOpen}
+        onClose={() => setIsNewReportOpen(false)}
+        onReportCreated={loadData}
+        lang={lang}
+      />
+
+      {/* Settings Modal */}
       <SupabaseConfigModal
         isOpen={isConfigModalOpen}
         onClose={() => setIsConfigModalOpen(false)}

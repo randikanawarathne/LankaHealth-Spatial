@@ -226,7 +226,7 @@ export const SupabaseConfigModal: React.FC<SupabaseConfigModalProps> = ({
                 onClick={onClose}
                 className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
               >
-                {t.cancelBtn}
+                {t.btnCancel}
               </button>
               <button
                 type="submit"

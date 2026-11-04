@@ -1,24 +1,23 @@
 import React from 'react';
 import { 
-  ShieldAlert, 
+  Plus, 
+  Map as MapIcon, 
+  ClipboardList, 
   Smartphone, 
-  Monitor, 
-  Database, 
-  RefreshCw,
-  Sun,
-  Moon,
+  Settings, 
+  Sun, 
+  Moon, 
   Globe
 } from 'lucide-react';
 import { Language, translations } from '../lib/translations';
 
+export type ActiveTab = 'map' | 'list' | 'mobile';
+
 interface NavbarProps {
-  currentView: 'dashboard' | 'mobile';
-  onViewChange: (view: 'dashboard' | 'mobile') => void;
+  activeTab: ActiveTab;
+  onTabChange: (tab: ActiveTab) => void;
+  onOpenNewReport: () => void;
   openConfigModal: () => void;
-  criticalZoneCount: number;
-  reportCount: number;
-  isSupabaseConnected: boolean;
-  onRefreshData: () => void;
   lang: Language;
   onToggleLang: () => void;
   theme: 'dark' | 'light';
@@ -26,13 +25,10 @@ interface NavbarProps {
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
-  currentView,
-  onViewChange,
+  activeTab,
+  onTabChange,
+  onOpenNewReport,
   openConfigModal,
-  criticalZoneCount,
-  reportCount,
-  isSupabaseConnected,
-  onRefreshData,
   lang,
   onToggleLang,
   theme,
@@ -41,84 +37,100 @@ export const Navbar: React.FC<NavbarProps> = ({
   const t = translations[lang];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md px-4 lg:px-6 py-3 transition-colors duration-200">
-      <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+    <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md px-4 lg:px-8 py-3 transition-colors duration-200 shadow-sm">
+      <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
         
         {/* Brand identity */}
-        <div className="flex items-center gap-2.5 sm:gap-3">
-          <div className="h-10 w-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 p-0.5 shadow-lg shadow-emerald-500/20 flex items-center justify-center shrink-0">
+        <div className="flex items-center gap-3">
+          <div className="h-10 w-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 p-0.5 shadow-md flex items-center justify-center shrink-0">
             <span className="text-xl">🇱🇰</span>
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-1.5">
-                {t.brandTitle} <span className="text-emerald-600 dark:text-emerald-400 font-extrabold">{t.brandSubtitle}</span>
+              <h1 className="text-lg font-black tracking-tight text-slate-900 dark:text-white">
+                {t.brandTitle}
               </h1>
-              <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-semibold hidden sm:inline-block">
+              <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 font-bold hidden sm:inline-block">
                 {t.brandTag}
               </span>
             </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 hidden md:block">
-              {t.systemDescription}
-            </p>
+            <div className="flex items-center gap-1.5 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span>{t.systemStatus}</span>
+            </div>
           </div>
         </div>
 
-        {/* View Switcher: Enterprise Web Portal vs Mobile Citizen Utility */}
-        <div className="flex items-center bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1 rounded-xl shadow-inner">
-          <button
-            onClick={() => onViewChange('dashboard')}
-            className={`flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-              currentView === 'dashboard'
-                ? 'bg-emerald-600 text-white shadow-md shadow-emerald-900/30'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-            }`}
-          >
-            <Monitor className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            <span className="hidden sm:inline">{t.healthManagementSuite}</span>
-            <span className="sm:hidden">{t.dashboard}</span>
-          </button>
-
-          <button
-            onClick={() => onViewChange('mobile')}
-            className={`flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-              currentView === 'mobile'
-                ? 'bg-emerald-600 text-white shadow-md shadow-emerald-900/30'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-            }`}
-          >
-            <Smartphone className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            <span className="hidden sm:inline">{t.citizenFieldApp}</span>
-            <span className="sm:hidden">{t.mobile}</span>
-          </button>
-        </div>
-
-        {/* Action Controls: Language, Theme, Refresh & DB Settings */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        {/* Clear Tab Navigation */}
+        <nav className="flex items-center bg-slate-100 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-1 rounded-xl">
           
-          {/* Critical zone pill badge */}
-          {criticalZoneCount > 0 && (
-            <div className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-medium">
-              <ShieldAlert className="w-3.5 h-3.5 animate-pulse text-rose-500" />
-              <span>{criticalZoneCount} {t.criticalZones}</span>
-            </div>
-          )}
+          <button
+            onClick={() => onTabChange('map')}
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              activeTab === 'map'
+                ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <MapIcon className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            <span>{t.tabMap}</span>
+          </button>
 
-          {/* Sinhala / English Language Switcher */}
+          <button
+            onClick={() => onTabChange('list')}
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              activeTab === 'list'
+                ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <ClipboardList className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            <span>{t.tabList}</span>
+          </button>
+
+          <button
+            onClick={() => onTabChange('mobile')}
+            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              activeTab === 'mobile'
+                ? 'bg-white dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <Smartphone className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            <span className="hidden sm:inline">{t.tabMobile}</span>
+            <span className="sm:hidden">App</span>
+          </button>
+
+        </nav>
+
+        {/* Right Action Controls */}
+        <div className="flex items-center gap-2">
+          
+          {/* Prominent "+ New Report" button */}
+          <button
+            onClick={onOpenNewReport}
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-900/20 transition-all hover:scale-105"
+          >
+            <Plus className="w-4 h-4 stroke-[3]" />
+            <span className="hidden sm:inline">{t.btnNewReport}</span>
+            <span className="sm:hidden">+</span>
+          </button>
+
+          {/* Sinhala / English Toggle */}
           <button
             onClick={onToggleLang}
-            title={t.toggleLang}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 text-xs font-bold transition-colors"
+            title={lang === 'en' ? 'Switch to Sinhala' : 'ඉංග්‍රීසි බසට මාරු කරන්න'}
+            className="flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 text-xs font-bold transition-colors"
           >
             <Globe className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             <span>{lang === 'en' ? 'සිංහල' : 'ENG'}</span>
           </button>
 
-          {/* Dark / Light Theme Toggle */}
+          {/* Theme Toggle */}
           <button
             onClick={onToggleTheme}
-            title={t.toggleTheme}
-            className="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition-colors"
+            title={theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
+            className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 transition-colors"
           >
             {theme === 'dark' ? (
               <Sun className="w-4 h-4 text-amber-400" />
@@ -127,33 +139,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
           </button>
 
-          {/* Refresh Feed */}
-          <button
-            onClick={onRefreshData}
-            title={t.refreshFeed}
-            className="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition-colors"
-          >
-            <RefreshCw className="w-4 h-4" />
-          </button>
-
-          {/* DB & Map Settings */}
+          {/* Settings Modal Button */}
           <button
             onClick={openConfigModal}
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all ${
-              isSupabaseConnected
-                ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
-                : 'bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
-            }`}
+            title="Settings"
+            className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition-colors"
           >
-            <Database className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-            <span className="hidden lg:inline">
-              {isSupabaseConnected ? t.supabaseConnected : t.dbSettings}
-            </span>
-            <span
-              className={`h-2 w-2 rounded-full ${
-                isSupabaseConnected ? 'bg-emerald-500 animate-ping' : 'bg-amber-400'
-              }`}
-            />
+            <Settings className="w-4 h-4" />
           </button>
 
         </div>

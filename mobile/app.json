@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "LankaHealth Citizen",
+    "slug": "lankahealth-citizen",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#059669"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "LankaHealth uses your physical GPS coordinates to report mosquito breeding spots and notify you of dengue hotspots.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Background location allows LankaHealth to trigger proximity safety alerts if you enter a dengue hotspot."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#059669"
+      },
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION"
+      ]
+    }
+  }
+}

@@ -4,7 +4,7 @@ export const translations = {
   en: {
     // Brand
     brandTitle: 'LankaHealth',
-    brandTag: 'National Dengue Surveillance',
+    brandTag: 'Dengue Map Demo · Sample Data',
     systemStatus: 'System Active',
 
     // Navigation Tabs
@@ -116,13 +116,13 @@ export const translations = {
     mobileOfflineActive: 'Offline Mode: Reports saved to phone memory until signal returns',
 
     // Footer
-    footerNote: 'National Dengue Surveillance & Vector Control Platform · Sri Lanka',
+    footerNote: 'Student demo with sample data. Not an official health service.',
     footerMinistry: 'Ministry of Health & Public Health Inspectorate',
   },
   si: {
     // Brand
     brandTitle: 'ලංකාහෙල්ත්',
-    brandTag: 'ජාතික ඩෙංගු මර්දන පද්ධතිය',
+    brandTag: 'ඩෙංගු සිතියම · නියැදි දත්ත',
     systemStatus: 'පද්ධතිය සක්‍රීයයි',
 
     // Navigation Tabs
@@ -234,7 +234,7 @@ export const translations = {
     mobileOfflineActive: 'නොබැඳි තත්ත්වය: සිග්නල් නොමැති විට වාර්තා දුරකථනයේ සුරැකේ',
 
     // Footer
-    footerNote: 'ජාතික ඩෙංගු මර්දන හා නිරීක්ෂණ මෙහෙයුම් මැදිරිය · ශ්‍රී ලංකාව',
+    footerNote: 'නියැදි දත්ත සහිත ශිෂ්‍ය ව්‍යාපෘතියකි. නිල සෞඛ්‍ය සේවාවක් නොවේ.',
     footerMinistry: 'සෞඛ්‍ය අමාත්‍යාංශය හා මහජන සෞඛ්‍ය පරීක්ෂක කාර්යාලය',
   },
 };
